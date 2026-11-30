@@ -1,0 +1,81 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 20% 98%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --primary: 158 64% 32%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 210 20% 96%;
+    --secondary-foreground: 222 30% 25%;
+    --muted: 210 20% 96%;
+    --muted-foreground: 215 16% 47%;
+    --accent: 158 45% 94%;
+    --accent-foreground: 158 64% 22%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 214 22% 90%;
+    --input: 214 22% 88%;
+    --ring: 158 64% 32%;
+    --sidebar: 222 47% 11%;
+    --sidebar-foreground: 210 20% 92%;
+    --sidebar-muted: 215 20% 65%;
+    --sidebar-accent: 222 38% 18%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+
+  ::selection {
+    @apply bg-primary/20;
+  }
+}
+
+@layer components {
+  .surface {
+    @apply rounded-lg border bg-card shadow-card;
+  }
+  .field-label {
+    @apply mb-1.5 block text-[13px] font-medium text-slate-700;
+  }
+  .field-input {
+    @apply h-10 w-full rounded-md border border-input bg-white px-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-slate-50;
+  }
+  .table-head {
+    @apply bg-slate-50/80 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-500;
+  }
+  .nav-item {
+    @apply flex items-center gap-2.5 rounded-md px-3 py-2 text-[13px] font-medium text-sidebar-muted transition hover:bg-sidebar-accent hover:text-white;
+  }
+  .nav-item-active {
+    @apply bg-sidebar-accent text-white;
+  }
+  .scroll-thin {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(203 213 225) transparent;
+  }
+  .scroll-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .scroll-thin::-webkit-scrollbar-thumb {
+    background: rgb(203 213 225);
+    border-radius: 999px;
+  }
+}
