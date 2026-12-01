@@ -18,7 +18,8 @@ interface PartnerApplication {
   city: string;
   status: "PENDING" | "APPROVED" | "REJECTED";
   documents: { key: string; name: string }[];
-  submittedAt: string;
+  submittedAt?: string;   // alias used by some API versions
+  createdAt?: string;     // actual backend field
   reviewedAt?: string;
   reviewNote?: string;
 }
@@ -42,7 +43,7 @@ export function PartnerApplicationsPage() {
   const { data, isLoading } = useQuery({
     queryKey: ["partner-applications", tab],
     queryFn: () =>
-      api.generic<PartnerApplication[]>(
+      api.generic<{ items: PartnerApplication[]; meta: any }>(
         "GET",
         `/api/v1/partner-applications${tab !== "ALL" ? `?status=${tab}` : ""}`
       ),
@@ -62,7 +63,7 @@ export function PartnerApplicationsPage() {
     onError: (err) => setError(err instanceof ApiError ? err.message : "Could not update application"),
   });
 
-  const apps = data ?? [];
+  const apps = data?.items ?? [];
   const pending = apps.filter((a) => a.status === "PENDING").length;
 
   return (
@@ -145,7 +146,7 @@ export function PartnerApplicationsPage() {
                     </span>
                   </td>
                   <td className="px-4 py-3 text-xs text-slate-400">
-                    {new Date(app.submittedAt).toLocaleDateString()}
+                    {new Date(app.submittedAt ?? app.createdAt).toLocaleDateString()}
                   </td>
                   <td className="px-4 py-3">
                     <Button
@@ -189,7 +190,7 @@ export function PartnerApplicationsPage() {
               <Row label="Phone" value={selected.phone} />
               <Row label="City" value={selected.city} />
               {selected.kitchenName && <Row label="Kitchen / store" value={selected.kitchenName} />}
-              <Row label="Submitted" value={new Date(selected.submittedAt).toLocaleString()} />
+              <Row label="Submitted" value={new Date(selected.submittedAt ?? selected.createdAt).toLocaleString()} />
 
               <div>
                 <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">Documents</p>
