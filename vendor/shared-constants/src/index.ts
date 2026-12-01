@@ -1,4 +1,4 @@
-/** Permissions are `resource:action` strings, seeded into the database. */
+﻿/** Permissions are `resource:action` strings, seeded into the database. */
 export const PERMISSIONS = [
   "dashboard:read",
   "staff:read",
@@ -157,9 +157,16 @@ export const ADMIN_NAV_SECTIONS = [
     items: [
       { label: "Customers", path: "/customers", permission: "customers:read" },
       { label: "Businesses", path: "/businesses", permission: "businesses:read" },
-      { label: "Partners", path: "/partners", permission: "partners:read" },
-      { label: "Partner Applications", path: "/partner-applications", permission: "partners:read" },
       { label: "Vehicles", path: "/vehicles", permission: "vehicles:read" },
+    ],
+  },
+  {
+    key: "partners",
+    label: "Partners",
+    items: [
+      { label: "All Partners", path: "/partners", permission: "partners:read" },
+      { label: "New Applications", path: "/partner-applications", permission: "partners:verify", badge: true },
+      { label: "Verification", path: "/partners/verification", permission: "partners:verify" },
     ],
   },
   {
@@ -261,3 +268,4 @@ export const SERVICE_TIMELINE_ORDER = [
   "NEARING_DESTINATION",
   "DELIVERED",
 ] as const;
+

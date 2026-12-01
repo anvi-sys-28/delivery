@@ -27,14 +27,23 @@ export function AppShell() {
   });
   const unread = notifications?.items.filter((n) => !n.isRead).length ?? 0;
 
+  // Pending partner applications badge — poll every 30s
+  const { data: pendingApps } = useQuery({
+    queryKey: ["partner-applications", "pending-count"],
+    queryFn: () => api.generic<{ count: number }>("GET", "/api/v1/partner-applications/pending-count"),
+    refetchInterval: 30_000,
+    retry: false,
+  });
+  const pendingCount = pendingApps?.count ?? 0;
+
   const sections = ADMIN_NAV_SECTIONS.map((section) => ({
     ...section,
     items: section.items.filter((item) => can(item.permission)),
   })).filter((section) => section.items.length > 0);
 
-  // Start with all sections open
+  // Start with all sections CLOSED by default; Overview always stays open
   const [openSections, setOpenSections] = useState<Record<string, boolean>>(
-    () => Object.fromEntries(sections.map((s) => [s.key, true]))
+    () => ({ overview: true })
   );
 
   const toggleSection = (key: string) => {
@@ -68,7 +77,7 @@ export function AppShell() {
       {/* Nav */}
       <nav className="flex-1 overflow-y-auto px-3 pb-6 scroll-thin">
         {sections.map((section) => {
-          const isOpen = openSections[section.key] ?? true;
+          const isOpen = openSections[section.key] ?? false;
           const hasActive = section.items.some((item) =>
             location.pathname.startsWith(item.path)
           );
@@ -85,7 +94,14 @@ export function AppShell() {
                   hasActive ? "text-white" : "text-sidebar-muted/80"
                 )}
               >
-                <span>{section.label}</span>
+                <span className="flex items-center gap-2">
+                  {section.label}
+                  {section.key === "partners" && pendingCount > 0 && (
+                    <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-400 px-1 text-[9px] font-bold text-black">
+                      {pendingCount > 99 ? "99+" : pendingCount}
+                    </span>
+                  )}
+                </span>
                 {isOpen
                   ? <ChevronDown className="h-3.5 w-3.5 opacity-60" />
                   : <ChevronRight className="h-3.5 w-3.5 opacity-60" />}
@@ -110,7 +126,12 @@ export function AppShell() {
                       }
                     >
                       <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-50" />
-                      {item.label}
+                      <span className="flex-1">{item.label}</span>
+                      {"badge" in item && item.badge && pendingCount > 0 && (
+                        <span className="ml-auto flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-400 px-1 text-[9px] font-bold text-black">
+                          {pendingCount > 99 ? "99+" : pendingCount}
+                        </span>
+                      )}
                     </NavLink>
                   ))}
                 </div>
