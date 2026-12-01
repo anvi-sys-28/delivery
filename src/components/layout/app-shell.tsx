@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
+import { Link, NavLink, Outlet, useNavigate, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { LogOut, Menu, Bell, X, ChevronDown, Truck } from "lucide-react";
+import { LogOut, Menu, Bell, X, ChevronDown, ChevronRight, Truck } from "lucide-react";
 import { ADMIN_NAV_SECTIONS } from "@flp/shared-constants";
 import { api } from "@/lib/api";
 import { cn, initials, formatMoney } from "@/lib/utils";
@@ -17,6 +17,7 @@ export function AppShell() {
   const clear = useAuthStore((state) => state.clear);
   const refreshToken = useAuthStore((state) => state.refreshToken);
   const navigate = useNavigate();
+  const location = useLocation();
 
   const { data: notifications } = useQuery({
     queryKey: ["notifications", "badge"],
@@ -31,11 +32,20 @@ export function AppShell() {
     items: section.items.filter((item) => can(item.permission)),
   })).filter((section) => section.items.length > 0);
 
+  // Start with all sections open
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>(
+    () => Object.fromEntries(sections.map((s) => [s.key, true]))
+  );
+
+  const toggleSection = (key: string) => {
+    setOpenSections((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
   const onLogout = async () => {
     try {
       if (refreshToken) await api.logout(refreshToken);
     } catch {
-      // The session is cleared locally regardless of the network result.
+      // The session is cleared locally regardless.
     }
     disconnectSocket();
     clear();
@@ -44,37 +54,74 @@ export function AppShell() {
 
   const sidebar = (
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
+      {/* Logo */}
       <div className="flex items-center gap-2.5 px-5 py-5">
         <span className="grid h-9 w-9 place-items-center rounded-lg bg-primary text-white">
           <Truck className="h-5 w-5" />
         </span>
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-white">Food Logistics</p>
+          <p className="truncate text-sm font-semibold text-white">RIVO</p>
           <p className="text-[11px] text-sidebar-muted">Operations console</p>
         </div>
       </div>
-      <nav className="flex-1 space-y-5 overflow-y-auto px-3 pb-6 scroll-thin">
-        {sections.map((section) => (
-          <div key={section.key}>
-            <p className="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-sidebar-muted/70">{section.label}</p>
-            <div className="space-y-0.5">
-              {section.items.map((item) => (
-                <NavLink
-                  key={item.path}
-                  to={item.path}
-                  onClick={() => setMobileOpen(false)}
-                  className={({ isActive }) => cn("nav-item", isActive && "nav-item-active")}
-                >
-                  <span className="h-1.5 w-1.5 rounded-full bg-current opacity-40" />
-                  {item.label}
-                </NavLink>
-              ))}
+
+      {/* Nav */}
+      <nav className="flex-1 overflow-y-auto px-3 pb-6 scroll-thin">
+        {sections.map((section) => {
+          const isOpen = openSections[section.key] ?? true;
+          const hasActive = section.items.some((item) =>
+            location.pathname.startsWith(item.path)
+          );
+          return (
+            <div key={section.key} className="mb-1">
+              {/* Section header — click to expand/collapse */}
+              <button
+                type="button"
+                onClick={() => toggleSection(section.key)}
+                className={cn(
+                  "flex w-full items-center justify-between rounded-md px-3 py-2 text-left",
+                  "text-[11px] font-semibold uppercase tracking-wider",
+                  "transition-colors hover:bg-white/5",
+                  hasActive ? "text-white" : "text-sidebar-muted/80"
+                )}
+              >
+                <span>{section.label}</span>
+                {isOpen
+                  ? <ChevronDown className="h-3.5 w-3.5 opacity-60" />
+                  : <ChevronRight className="h-3.5 w-3.5 opacity-60" />}
+              </button>
+
+              {/* Collapsible items with tree lines */}
+              {isOpen && (
+                <div className="relative ml-3 mt-0.5 space-y-0.5 border-l border-white/10 pl-3">
+                  {section.items.map((item) => (
+                    <NavLink
+                      key={item.path}
+                      to={item.path}
+                      onClick={() => setMobileOpen(false)}
+                      className={({ isActive }) =>
+                        cn(
+                          "relative flex items-center gap-2 rounded-md px-2.5 py-2 text-[13px] transition-colors",
+                          "before:absolute before:-left-3 before:top-1/2 before:h-px before:w-2.5 before:bg-white/10",
+                          isActive
+                            ? "bg-primary/20 font-semibold text-white"
+                            : "text-sidebar-muted hover:bg-white/5 hover:text-white"
+                        )
+                      }
+                    >
+                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-50" />
+                      {item.label}
+                    </NavLink>
+                  ))}
+                </div>
+              )}
             </div>
-          </div>
-        ))}
+          );
+        })}
       </nav>
+
       <div className="border-t border-white/10 px-4 py-3 text-[11px] text-sidebar-muted">
-        <p>Centralized API · v1</p>
+        <p>RIVO · v1</p>
       </div>
     </div>
   );
