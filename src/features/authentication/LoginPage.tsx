@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input, FieldError, Label } from "@/components/ui/input";
 
 const schema = z.object({
-  email: z.string().email("Enter a valid email"),
+  email: z.string().trim().min(3, "Enter your admin ID"),
   password: z.string().min(1, "Enter your password"),
 });
 type FormValues = z.infer<typeof schema>;
@@ -87,10 +87,10 @@ export function LoginPage() {
 
           <form className="mt-7 space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
             <div>
-              <Label htmlFor="email">Email address</Label>
+              <Label htmlFor="email">Admin ID or email</Label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                <Input id="email" type="email" autoComplete="email" placeholder="you@company.com" className="pl-9" {...register("email")} />
+                <Input id="email" type="text" autoComplete="username" placeholder="admin" className="pl-9" {...register("email")} />
               </div>
               <FieldError message={errors.email?.message} />
             </div>
@@ -112,7 +112,7 @@ export function LoginPage() {
 
           <div className="mt-8 rounded-lg border bg-slate-50 p-3 text-[11px] leading-relaxed text-slate-600">
             <p className="font-semibold text-slate-800">Seeded local accounts</p>
-            <p className="mt-1">admin@foodlogistics.local · Admin@12345 (Super Admin)</p>
+            <p className="mt-1">admin · admin123 (Super Admin)</p>
             <p>ops@foodlogistics.local · Operations@12345</p>
             <p className="mt-1 text-slate-500">Change these credentials before any production deployment.</p>
           </div>

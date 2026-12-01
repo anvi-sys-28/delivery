@@ -18,6 +18,7 @@ import { PromotionsPage } from "@/features/promotions/PromotionsPage";
 import { CustomersPage } from "@/features/customers/CustomersPage";
 import { BusinessesPage } from "@/features/businesses/BusinessesPage";
 import { PartnersPage } from "@/features/partners/PartnersPage";
+import { PartnerApplicationsPage } from "@/features/partners/PartnerApplicationsPage";
 import { VehiclesPage } from "@/features/vehicles/VehiclesPage";
 import { PaymentsPage } from "@/features/payments/PaymentsPage";
 import { PayoutsPage } from "@/features/payouts/PayoutsPage";
@@ -61,6 +62,7 @@ export const router = createBrowserRouter([
       { path: "customers", element: guard("customers:read", <CustomersPage />) },
       { path: "businesses", element: guard("businesses:read", <BusinessesPage />) },
       { path: "partners", element: guard("partners:read", <PartnersPage />) },
+      { path: "partner-applications", element: guard("partners:read", <PartnerApplicationsPage />) },
       { path: "vehicles", element: guard("vehicles:read", <VehiclesPage />) },
       { path: "payments", element: guard("payments:read", <PaymentsPage />) },
       { path: "payouts", element: guard("payouts:read", <PayoutsPage />) },

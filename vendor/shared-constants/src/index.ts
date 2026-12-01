@@ -158,6 +158,7 @@ export const ADMIN_NAV_SECTIONS = [
       { label: "Customers", path: "/customers", permission: "customers:read" },
       { label: "Businesses", path: "/businesses", permission: "businesses:read" },
       { label: "Partners", path: "/partners", permission: "partners:read" },
+      { label: "Partner Applications", path: "/partner-applications", permission: "partners:read" },
       { label: "Vehicles", path: "/vehicles", permission: "vehicles:read" },
     ],
   },
