@@ -1,16 +1,16 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Truck, Lock, Mail, ShieldCheck } from "lucide-react";
+import { Truck, Lock, ShieldCheck } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
 import { useAuthStore } from "@/stores/auth.store";
 import { Button } from "@/components/ui/button";
 import { Input, FieldError, Label } from "@/components/ui/input";
 
 const schema = z.object({
-  email: z.string().trim().min(3, "Enter your admin ID"),
+  email: z.string().trim().min(1, "Enter your admin ID"),
   password: z.string().min(1, "Enter your password"),
 });
 type FormValues = z.infer<typeof schema>;
@@ -47,7 +47,7 @@ export function LoginPage() {
           </span>
           <div>
             <p className="text-sm font-semibold">Food Logistics Platform</p>
-            <p className="text-[11px] text-sidebar-muted">Commerce · Distribution · Freight</p>
+            <p className="text-[11px] text-sidebar-muted">Commerce Â· Distribution Â· Freight</p>
           </div>
         </div>
         <div className="max-w-md">
@@ -55,7 +55,7 @@ export function LoginPage() {
             One console for food commerce, wholesale distribution and freight.
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-sidebar-muted">
-            Orders, factory truck bookings, live GPS tracking, partner payouts and GST invoicing — every operation is backed
+            Orders, factory truck bookings, live GPS tracking, partner payouts and GST invoicing â€” every operation is backed
             by a single centralized API and realtime event stream.
           </p>
           <div className="mt-8 grid grid-cols-2 gap-3 text-xs">
@@ -72,7 +72,7 @@ export function LoginPage() {
             ))}
           </div>
         </div>
-        <p className="text-[11px] text-sidebar-muted">Role-based access · Audit trails · Centralized pricing engine</p>
+        <p className="text-[11px] text-sidebar-muted">Role-based access Â· Audit trails Â· Centralized pricing engine</p>
       </div>
 
       <div className="flex items-center justify-center bg-white px-6 py-12">
@@ -87,18 +87,15 @@ export function LoginPage() {
 
           <form className="mt-7 space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
             <div>
-              <Label htmlFor="email">Admin ID or email</Label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                <Input id="email" type="text" autoComplete="username" placeholder="admin" className="pl-9" {...register("email")} />
-              </div>
+              <Label htmlFor="email">Admin ID</Label>
+              <Input id="email" type="text" autoComplete="username" placeholder="admin" {...register("email")} />
               <FieldError message={errors.email?.message} />
             </div>
             <div>
               <Label htmlFor="password">Password</Label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                <Input id="password" type="password" autoComplete="current-password" placeholder="••••••••" className="pl-9" {...register("password")} />
+                <Input id="password" type="password" autoComplete="current-password" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" className="pl-9" {...register("password")} />
               </div>
               <FieldError message={errors.password?.message} />
             </div>
@@ -111,13 +108,12 @@ export function LoginPage() {
           </form>
 
           <div className="mt-8 rounded-lg border bg-slate-50 p-3 text-[11px] leading-relaxed text-slate-600">
-            <p className="font-semibold text-slate-800">Seeded local accounts</p>
+            <p className="font-semibold text-slate-800">Default credentials</p>
             <p className="mt-1">admin · admin123 (Super Admin)</p>
-            <p>ops@foodlogistics.local · Operations@12345</p>
-            <p className="mt-1 text-slate-500">Change these credentials before any production deployment.</p>
           </div>
         </div>
       </div>
     </div>
   );
 }
+
